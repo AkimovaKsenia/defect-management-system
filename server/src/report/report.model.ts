@@ -22,7 +22,10 @@ export class Report {
   title: string
 
   @Column()
-  filePath: string
+  description?: string
+
+  @Column({ nullable: true })
+  filePath?: string
 
   @CreateDateColumn()
   createdAt: Date

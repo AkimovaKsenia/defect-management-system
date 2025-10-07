@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { Defect } from './defect.model'
-import { Repository } from 'typeorm'
+import { ILike, Repository } from 'typeorm'
 import { DefectDto } from './dto/defect.dto'
 import { User } from 'src/user/user.model'
 
@@ -56,5 +56,29 @@ export class DefectService {
       relations: ['user'],
     })
     return defectWithUser
+  }
+  async getById(defectId: number) {
+    const defect = await this.DefectRepo.findOne({
+      where: {
+        id: defectId,
+      },
+      relations: ['task'],
+    })
+    if (!defect) {
+      throw new BadRequestException('Дефект не найден')
+    }
+    return defect
+  }
+  async count() {
+    return (await this.DefectRepo.find()).length
+  }
+  async getAll(searchTerm?: string) {
+    const where = searchTerm ? [{ title: ILike(`%${searchTerm}%`) }] : {}
+    return await this.DefectRepo.find({
+      where,
+      order: {
+        createdAt: 'ASC',
+      },
+    })
   }
 }

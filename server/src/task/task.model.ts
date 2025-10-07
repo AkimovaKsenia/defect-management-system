@@ -38,8 +38,11 @@ export class Task {
   @CreateDateColumn()
   createdAt: Date
 
-  @ManyToOne(() => User, (user) => user.tasks)
+  @ManyToOne(() => User, (user) => user.tasks, { eager: true })
   user: User
+
+  @ManyToOne(() => User, (user) => user.assignedTasks, { eager: true })
+  engineer: User
 
   @OneToOne(() => Defect, (defect) => defect.task)
   defect: Defect

@@ -47,6 +47,9 @@ export class User extends BaseEntity {
   @OneToMany(() => Task, (task) => task.user)
   tasks: Task[]
 
+  @OneToMany(() => Task, (task) => task.engineer)
+  assignedTasks: Task[]
+
   @OneToMany(() => Report, (report) => report.user)
   reports: Report[]
 }
