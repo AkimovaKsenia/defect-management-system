@@ -20,11 +20,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     })
   }
 
-  async validate(payload: { sub: number; email: string }): Promise<User> {
-    const user = await this.UserRepo.findOne({ where: { id: payload.sub } })
+  async validate(payload: { id: number; email: string }): Promise<User> {
+    const user = await this.UserRepo.findOne({ where: { id: payload.id } })
     if (!user) {
       throw new UnauthorizedException('not token')
     }
+
     return user
   }
 }

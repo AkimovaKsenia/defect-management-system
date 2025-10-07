@@ -1,0 +1,15 @@
+.buttons {
+	margin-top: 15px;
+	> button {
+		&:first-child {
+			border-top-right-radius: 0;
+			border-bottom-right-radius: 0;
+			background-color: #bf242b;
+		}
+		&:last-child {
+			border-top-left-radius: 0;
+			border-bottom-left-radius: 0;
+			background-color: #8f050b;
+		}
+	}
+}

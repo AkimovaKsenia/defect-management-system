@@ -1,0 +1,14 @@
+li {
+	> a {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		color: rgb(156, 156, 156);
+		cursor: pointer;
+		&:hover {
+			color: white;
+		}
+	}
+
+	margin-top: 12px;
+}

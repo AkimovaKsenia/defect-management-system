@@ -1,0 +1,24 @@
+{
+	"arrowParens": "avoid",
+	"useTabs": true,
+	"tabWidth": 2,
+	"semi": false,
+	"trailingComma": "none",
+	"singleQuote": true,
+	"importOrder": [
+		"<THIRD_PARTY_MODULES>",
+		"^@/components/(.*)$",
+		"^@/screens/(.*)$",
+		"^@/ui/(.*)$",
+		"^@/hooks/(.*)$",
+		"^@/config/(.*)$",
+		"^@/utils/(.*)$",
+		"^@/services/(.*)$",
+		"^@/store/(.*)$",
+		"^@/shared/(.*)$",
+		"^@^../(.*)$",
+		"^@^./(.*)$",
+		"(.scss)$"
+	],
+	"importOrderSeparation": true
+}

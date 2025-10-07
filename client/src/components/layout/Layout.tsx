@@ -1,18 +1,28 @@
-import { ReactNode } from "react";
-import styles from "./Layout.module.scss";
-import Navigation from "./navigation/Navigation";
+'use client'
+import { ReactNode } from 'react'
+import styles from './Layout.module.scss'
+import Navigation from './navigation/Navigation'
+import { usePathname } from 'next/navigation'
 
 interface LayoutProps {
-  children: ReactNode;
+	children: ReactNode
 }
 
 const Layout = ({ children }: LayoutProps) => {
-  return (
-    <div className={styles.layout}>
-      <Navigation />
-      {children}
-    </div>
-  );
-};
+	const pathname = usePathname()
+	const paths = ['/defects', '/tasks']
+	const checkPath =
+		paths.some(path => pathname.includes(path)) || pathname === '/'
+	if (!checkPath) {
+		return <>{children}</>
+	}
 
-export default Layout;
+	return (
+		<div className={styles.layout}>
+			<Navigation />
+			<div>{children}</div>
+		</div>
+	)
+}
+
+export default Layout
