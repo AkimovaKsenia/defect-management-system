@@ -1,0 +1,41 @@
+import { axiosClassic } from '@/api/axios.instance'
+import { IAuthResponse } from '@/store/user/user.interface'
+import { toastr } from 'react-redux-toastr'
+import { removeUser, saveToStor } from './auth.helper'
+
+export const AuthService = {
+	async register(email: string, password: string) {
+		try {
+			const response = await axiosClassic.post<IAuthResponse>(
+				'/auth/register',
+				{
+					email,
+					password
+				}
+			)
+			if (response.data.accessToken) {
+				saveToStor(response.data)
+			}
+			return response
+		} catch (e: any) {
+			throw new Error(e.response?.data?.message || 'register failed')
+		}
+	},
+	async login(email: string, password: string) {
+		try {
+			const response = await axiosClassic.post('/auth/login', {
+				email,
+				password
+			})
+			if (response.data.accessToken) {
+				saveToStor(response.data)
+			}
+			return response
+		} catch (e: any) {
+			throw new Error(e.response?.data?.message || 'login failed')
+		}
+	},
+	async logout() {
+		removeUser()
+	}
+}

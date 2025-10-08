@@ -53,4 +53,10 @@ export class UserController {
   async getAll(@Query('search') searchTerm?: string) {
     return this.userService.getAll(searchTerm)
   }
+  @UsePipes(new ValidationPipe())
+  @Get('engineers')
+  @HttpCode(200)
+  async getEngineers() {
+    return this.userService.getEngineers()
+  }
 }

@@ -1,11 +1,11 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { Task } from './task.model'
-import { ILike, Repository } from 'typeorm'
+import { ILike, MoreThan, Repository } from 'typeorm'
 import { User } from 'src/user/user.model'
 import { TaskDto } from './dto/task.dto'
 import { Defect } from 'src/defect/defect.model'
-import { DefectStatus } from 'src/enums/enums'
+import { DefectStatus, TaskStatus } from 'src/enums/enums'
 
 @Injectable()
 export class TaskService {
@@ -65,6 +65,7 @@ export class TaskService {
   }
 
   async update(TaskId: number, dto: TaskDto, user: User) {
+    console.log('user in update:', user)
     const task = await this.TaskRepo.findOne({
       where: {
         id: TaskId,
@@ -72,14 +73,24 @@ export class TaskService {
       relations: ['defect'],
     })
 
+    if (!task) {
+      throw new BadRequestException('Задача не найдена')
+    }
     task.title = dto.title
     task.description = dto.description
     task.status = dto.status
+    if (task.status === TaskStatus.COMPLETED) {
+      task.endAt = new Date()
+    }
     task.priority = dto.priority
-    const oldDefect = await this.DefectRepo.findOne({
-      where: { id: task.defect.id },
-    })
-    await this.DefectRepo.update(oldDefect.id, { task: null })
+    if (task.defect) {
+      const oldDefect = await this.DefectRepo.findOne({
+        where: { id: task.defect.id },
+      })
+      if (oldDefect) {
+        await this.DefectRepo.update(oldDefect.id, { task: null })
+      }
+    }
     const defect = await this.DefectRepo.findOne({
       where: { id: dto.defectId },
       relations: ['task'],
@@ -137,5 +148,22 @@ export class TaskService {
         createdAt: 'ASC',
       },
     })
+  }
+  async getByLastMonth() {
+    const date = new Date()
+    date.setDate(date.getDate() - 30)
+    const tasks = await this.TaskRepo.find({
+      where: {
+        status: TaskStatus.COMPLETED,
+        endAt: MoreThan(date),
+      },
+      order: {
+        createdAt: 'ASC',
+      },
+    })
+    if (!tasks) {
+      return []
+    }
+    return tasks
   }
 }

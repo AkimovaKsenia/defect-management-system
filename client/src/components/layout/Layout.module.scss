@@ -1,16 +1,19 @@
 .layout {
-  position: relative;
-  padding: 25px;
-  display: flex;
-  min-height: 100vh;
-  > :first-child {
-    position: fixed;
-    max-width: 350px;
-    left: 25px;
-    top: 25px;
-  }
-  > :last-child {
-    flex: 1;
-    margin: 0 300px;
-  }
+	position: relative;
+
+	padding: 25px;
+	padding-top: 35px;
+	display: flex;
+	min-height: 100vh;
+
+	> :first-child {
+		position: fixed;
+		max-width: 350px;
+		left: 25px;
+		top: 35px;
+	}
+	> :last-child {
+		flex: 1;
+		margin: 0 300px;
+	}
 }

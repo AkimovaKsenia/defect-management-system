@@ -70,4 +70,11 @@ export class DefectController {
   async getAll(@Query('search') searchTerm?: string) {
     return this.defectService.getAll(searchTerm)
   }
+
+  @UsePipes(new ValidationPipe())
+  @Get('getNotTask')
+  @HttpCode(200)
+  async getNotTask() {
+    return this.defectService.getNotTask()
+  }
 }

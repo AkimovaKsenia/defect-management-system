@@ -10,7 +10,7 @@ interface LayoutProps {
 
 const Layout = ({ children }: LayoutProps) => {
 	const pathname = usePathname()
-	const paths = ['/defects', '/tasks']
+	const paths = ['/defect', '/task']
 	const checkPath =
 		paths.some(path => pathname.includes(path)) || pathname === '/'
 	if (!checkPath) {

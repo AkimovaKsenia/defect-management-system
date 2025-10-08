@@ -6,6 +6,7 @@ import { DefectDto } from './dto/defect.dto'
 import { User } from 'src/user/user.model'
 import { FileService } from 'src/file/file.service'
 import { FileResponse } from 'src/file/file.interface'
+import { DefectStatus } from 'src/enums/enums'
 
 @Injectable()
 export class DefectService {
@@ -108,5 +109,19 @@ export class DefectService {
         createdAt: 'ASC',
       },
     })
+  }
+  async getNotTask() {
+    const defects = await this.DefectRepo.find({
+      where: {
+        status: DefectStatus.NO_TASK,
+      },
+      order: {
+        createdAt: 'ASC',
+      },
+    })
+    if (!defects) {
+      return []
+    }
+    return defects
   }
 }

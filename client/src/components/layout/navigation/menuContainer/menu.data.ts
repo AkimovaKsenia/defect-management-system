@@ -10,12 +10,12 @@ export const mainMenu: IMenu = {
 		},
 		{
 			title: 'Дефекты',
-			link: '/defects',
+			link: '/defect',
 			icon: 'MdBuild'
 		},
 		{
 			title: 'Задачи',
-			link: '/tasks',
+			link: '/task',
 			icon: 'MdOutlineTask'
 		}
 	]

@@ -57,4 +57,10 @@ export class TaskController {
   async getAll(@Query('search') searchTerm?: string) {
     return this.taskService.getAll(searchTerm)
   }
+  @UsePipes(new ValidationPipe())
+  @Get('byLastMonth')
+  @HttpCode(200)
+  async getByLastMonth() {
+    return this.taskService.getByLastMonth()
+  }
 }

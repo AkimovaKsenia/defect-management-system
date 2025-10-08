@@ -1,8 +1,56 @@
+'use client'
+import MainBaner from '@/components/ui/mainBaner/MainBaner'
+import MainButton from '@/components/ui/mainButtons/MainButton'
+import styles from './Home.module.scss'
+import cn from 'classnames'
+import { useDispatch, useSelector } from 'react-redux'
+import { AppDispatch, RootState } from '@/store/store'
+import { useEffect, useState } from 'react'
+import { getByMonth } from '@/store/tasks/tasks.actions'
+import Sceleton from '@/components/ui/sceleton/Sceleton'
+import { ITask } from '@/shared/type/types'
+
 const Home = () => {
+	const [tasks, setTasks] = useState<ITask[]>()
+	const dispatch = useDispatch<AppDispatch>()
+	const { isLoading } = useSelector((state: RootState) => state.task)
+
+	useEffect(() => {
+		const fetchTasks = async () => {
+			try {
+				const res = await dispatch(getByMonth()).unwrap()
+				setTasks(res)
+			} catch (err) {
+				console.error(err)
+			}
+		}
+		fetchTasks()
+	}, [dispatch])
+
+	console.log(tasks)
 	return (
 		<div>
 			<main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
 				<span>Main</span>
+				{isLoading ? (
+					<Sceleton count={4} className="h-6 mt-4 w-4" />
+				) : (
+					<>
+						<div className="flex start-center">
+							<MainBaner
+								mt="45px"
+								tasks={tasks || []}
+								title="Выполненные задачи за месяц"
+							/>
+							<div className={cn(styles.buttons, 'flex flex-col gap-10')}>
+								<MainButton className="mt-15">Импорт отчета</MainButton>
+								<MainButton>Статистика</MainButton>
+								<MainButton>Пользователи</MainButton>
+							</div>
+						</div>
+						<MainBaner mt="20px" tasks={tasks || []} title="Отчеты" />
+					</>
+				)}
 			</main>
 		</div>
 	)

@@ -1,3 +1,9 @@
+import { RootState } from '@/store/store'
+import { TypedUseSelectorHook, useSelector } from 'react-redux'
+
+const useTypedSelector: TypedUseSelectorHook<RootState> = useSelector
+
 export const useAuth = () => {
-	return { user: null, isLoading: false }
+	const user = useTypedSelector(state => state.user)
+	return user
 }

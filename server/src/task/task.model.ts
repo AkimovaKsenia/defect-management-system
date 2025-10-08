@@ -38,6 +38,9 @@ export class Task {
   @CreateDateColumn()
   createdAt: Date
 
+  @Column({ nullable: true })
+  endAt: Date
+
   @ManyToOne(() => User, (user) => user.tasks, { eager: true })
   user: User
 

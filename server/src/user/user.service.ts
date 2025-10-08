@@ -93,4 +93,16 @@ export class UserService {
       },
     })
   }
+  async getEngineers() {
+    const users = await this.UserRepo.find({
+      where: {
+        role: 'engineer',
+      },
+      relations: ['defects'],
+    })
+    if (!users) {
+      return []
+    }
+    return users
+  }
 }
