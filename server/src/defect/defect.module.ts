@@ -5,9 +5,11 @@ import { TypeOrmModule } from '@nestjs/typeorm'
 import { User } from 'src/user/user.model'
 import { Task } from 'src/task/task.model'
 import { Defect } from './defect.model'
+import { FileService } from 'src/file/file.service'
+import { FileModule } from 'src/file/file.module'
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Defect, Task])],
+  imports: [TypeOrmModule.forFeature([User, Defect, Task]), FileModule],
   controllers: [DefectController],
   providers: [DefectService],
 })

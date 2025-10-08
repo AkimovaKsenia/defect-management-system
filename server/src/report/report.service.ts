@@ -5,6 +5,9 @@ import { Report } from 'src/report/report.model'
 import { User } from 'src/user/user.model'
 import { ReportDto } from './dto/report.dto'
 import { Task } from 'src/task/task.model'
+import * as PDFDocument from 'pdfkit'
+import { ensureDir, writeFile } from 'fs-extra'
+import { join } from 'path'
 
 @Injectable()
 export class ReportService {
@@ -16,6 +19,44 @@ export class ReportService {
     @InjectRepository(Task)
     private readonly TaskRepo: Repository<Task>,
   ) {}
+
+  private async generatePdf(
+    dto: ReportDto,
+    user: User,
+    fileName: string,
+  ): Promise<string> {
+    const folderPath = join(process.cwd(), 'uploads', 'reports')
+    await ensureDir(folderPath)
+    const filePath = join(folderPath, fileName)
+
+    const doc = new PDFDocument()
+    const fontPath = join(process.cwd(), 'uploads', 'Roboto-Regular.ttf')
+
+    doc.registerFont('Roboto', fontPath)
+    doc.font('Roboto')
+
+    const buffers: Buffer[] = []
+
+    doc.on('data', buffers.push.bind(buffers))
+    doc.on('end', async () => {
+      const pdfData = Buffer.concat(buffers)
+      await writeFile(filePath, pdfData)
+    })
+
+    // --- контент PDF ---
+    doc.fontSize(20).text(`Отчет: ${dto.title}`, { align: 'center' })
+    doc.moveDown()
+    doc.fontSize(14).text(`Описание: ${dto.description || '-'}`)
+    doc.moveDown()
+    doc.text(`Создан: ${new Date().toLocaleString('ru-RU')}`)
+    doc.text(`Автор: ${user.firstName || user.email}`)
+    if (dto.taskId) doc.text(`Задача ID: ${dto.taskId}`)
+
+    doc.end()
+
+    return `/uploads/reports/${fileName}`
+  }
+
   async create(user: User, dto: ReportDto) {
     const oldReport = await this.ReportRepo.findOne({
       where: {
@@ -24,13 +65,19 @@ export class ReportService {
     })
     if (oldReport)
       throw new BadRequestException('Отчет с таким названием уже существует')
+
+    const fileName = `${Date.now()}-${dto.title.replace(/\s+/g, '_')}.pdf`
+    const filePath = await this.generatePdf(dto, user, fileName)
+
     const report = new Report()
     report.title = dto.title
     report.description = dto.description
+    report.filePath = filePath
     const newTask = await this.TaskRepo.findOne({
       where: {
         id: dto.taskId,
       },
+      relations: ['defect'],
     })
     if (newTask.report) {
       throw new BadRequestException('Отчет по этой задаче уже есть')
@@ -56,8 +103,11 @@ export class ReportService {
     if (!report) {
       throw new BadRequestException('Отчет не найден')
     }
+    const fileName = `${Date.now()}-${dto.title.replace(/\s+/g, '_')}.pdf`
+    const filePath = await this.generatePdf(dto, user, fileName)
     report.title = dto.title
     report.description = dto.description
+    report.filePath = filePath
     const newTask = await this.TaskRepo.findOne({
       where: {
         id: dto.taskId,
@@ -104,5 +154,22 @@ export class ReportService {
         createdAt: 'ASC',
       },
     })
+  }
+  async delete(reportId: number) {
+    const report = await this.ReportRepo.findOne({
+      where: { id: reportId },
+      relations: ['task'],
+    })
+    if (!report) {
+      throw new BadRequestException('Отчет не найден')
+    }
+
+    if (report.task) {
+      report.task.report = null
+      await this.TaskRepo.save(report.task)
+    }
+    await this.ReportRepo.delete(reportId)
+
+    return { message: 'Отчет удален' }
   }
 }

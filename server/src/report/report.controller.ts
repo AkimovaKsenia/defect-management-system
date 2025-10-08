@@ -57,4 +57,10 @@ export class ReportController {
   async getAll(@Query('search') searchTerm?: string) {
     return this.reportService.getAll(searchTerm)
   }
+  @UsePipes(new ValidationPipe())
+  @Delete('/:id')
+  @HttpCode(200)
+  async delete(@Param('id') id: number) {
+    return this.reportService.delete(id)
+  }
 }

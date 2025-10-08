@@ -4,6 +4,8 @@ import { Defect } from './defect.model'
 import { ILike, Repository } from 'typeorm'
 import { DefectDto } from './dto/defect.dto'
 import { User } from 'src/user/user.model'
+import { FileService } from 'src/file/file.service'
+import { FileResponse } from 'src/file/file.interface'
 
 @Injectable()
 export class DefectService {
@@ -12,8 +14,9 @@ export class DefectService {
     private readonly DefectRepo: Repository<Defect>,
     @InjectRepository(User)
     private readonly UserRepo: Repository<User>,
+    private readonly fileService: FileService,
   ) {}
-  async create(dto: DefectDto, user: User) {
+  async create(dto: DefectDto, user: User, file: Express.Multer.File) {
     const oldDef = await this.DefectRepo.findOne({
       where: {
         title: dto.title,
@@ -26,17 +29,33 @@ export class DefectService {
     defect.description = dto.description
     defect.status = dto.status
     defect.priority = dto.priority
-    defect.filePath = dto.filePath
     defect.user = { id: user.id } as User
+    let fileRecord
+
+    if (file) {
+      const fileRecord = (await this.fileService.saveFiles(
+        file,
+        'defects',
+      )) as FileResponse
+
+      defect.filePath = fileRecord.url
+    }
+
     const savedDefect = await this.DefectRepo.save(defect)
 
     const defectWithUser = await this.DefectRepo.findOne({
       where: { id: savedDefect.id },
       relations: ['user'],
     })
+    console.log(dto, file)
     return defectWithUser
   }
-  async update(defectId: number, dto: DefectDto, user: User) {
+  async update(
+    defectId: number,
+    dto: DefectDto,
+    user: User,
+    file: Express.Multer.File,
+  ) {
     const defect = await this.DefectRepo.findOne({
       where: {
         id: defectId,
@@ -47,8 +66,17 @@ export class DefectService {
     defect.description = dto.description
     defect.status = dto.status
     defect.priority = dto.priority
-    defect.filePath = dto.filePath
+
     defect.user = { id: user.id } as User
+
+    if (file) {
+      const fileRecord = (await this.fileService.saveFiles(
+        file,
+        'defects',
+      )) as FileResponse
+
+      defect.filePath = fileRecord.url
+    }
     const savedDefect = await this.DefectRepo.save(defect)
 
     const defectWithUser = await this.DefectRepo.findOne({

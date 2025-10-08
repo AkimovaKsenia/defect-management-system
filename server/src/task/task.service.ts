@@ -119,7 +119,7 @@ export class TaskService {
       where: {
         id: taskId,
       },
-      relations: ['defect', 'engineer', 'user'],
+      relations: ['defect', 'engineer', 'user', 'report'],
     })
     if (!task) {
       throw new BadRequestException('Задача не найдена')
