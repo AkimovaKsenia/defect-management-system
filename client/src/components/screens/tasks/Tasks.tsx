@@ -25,7 +25,12 @@ const Tasks = () => {
 				) : (
 					<>
 						<div className="flex items-start">
-							<MainBaner mt="45px" tasks={tasks || []} title="Задачи" />
+							<MainBaner
+								mt="45px"
+								tasks={tasks || []}
+								title="Задачи"
+								path="/task/update"
+							/>
 							<div className={cn(styles.buttons, 'flex flex-col gap-10')}>
 								<MainButton
 									className="mt-15"

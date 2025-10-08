@@ -56,9 +56,10 @@ interface MainBanerProps {
 	mt?: string
 	tasks: ITask[] | IDefect[]
 	title: string
+	path?: string | null
 }
 
-const MainBaner = ({ mt, tasks, title }: MainBanerProps) => {
+const MainBaner = ({ mt, tasks, title, path }: MainBanerProps) => {
 	return (
 		<div className={cn(styles.banner, `mt-[${mt}]`)} style={{ marginTop: mt }}>
 			<div className={styles.title}>{title}</div>
@@ -83,6 +84,17 @@ const MainBaner = ({ mt, tasks, title }: MainBanerProps) => {
 								</div>
 
 								<div className={styles.status}>{task.status}</div>
+								{path && (
+									<button
+										onClick={() => {
+											if (typeof window !== 'undefined') {
+												window.location.href = `${path}/${task.id}`
+											}
+										}}
+									>
+										редактировать
+									</button>
+								)}
 							</li>
 						)
 					})}

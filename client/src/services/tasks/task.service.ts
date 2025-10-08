@@ -31,7 +31,25 @@ export const TaskService = {
 			return response.data
 		} catch (e: any) {
 			toastr.error(`${e}`, `${e}`)
-			throw new Error(e.response?.data?.message || 'all task failed')
+			throw new Error(e.response?.data?.message || 'task create failed')
+		}
+	},
+	async update(id: number, dto: ITaskDto) {
+		try {
+			const response = await axiosInstance.put(`/task/update/${id}`, dto)
+			return response.data
+		} catch (e: any) {
+			toastr.error(`${e}`, `${e}`)
+			throw new Error(e.response?.data?.message || 'task update failed')
+		}
+	},
+	async getById(taskId: number) {
+		try {
+			const response = await axiosClassic.get(`/task/byId/${taskId}`)
+			return response.data
+		} catch (e: any) {
+			toastr.error(`${e}`, `${e}`)
+			throw new Error(e.response?.data?.message || 'task by id failed')
 		}
 	}
 }

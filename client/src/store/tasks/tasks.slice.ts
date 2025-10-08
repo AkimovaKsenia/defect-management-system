@@ -1,7 +1,13 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { getLocalStorage } from '@/utils/getLocalStorage'
 import { IInitialstate } from './tasks.interface'
-import { createTask, getAllTasks, getByMonth } from './tasks.actions'
+import {
+	createTask,
+	getAllTasks,
+	getById,
+	getByMonth,
+	updateTask
+} from './tasks.actions'
 
 const initialState: IInitialstate = {
 	isLoading: false,
@@ -41,8 +47,18 @@ export const taskSlice = createSlice({
 				}
 			})
 			.addCase(createTask.rejected, (state, { payload }) => {
-				// ← добавьте
 				state.isLoading = false
+			})
+			.addCase(getById.pending, state => {
+				state.isLoading = true
+			})
+			.addCase(updateTask.fulfilled, (state, { payload }) => {
+				state.isLoading = false
+				if (state.tasks) {
+					state.tasks = state.tasks.map(task =>
+						task.id === payload.id ? payload : task
+					)
+				}
 			})
 	}
 })

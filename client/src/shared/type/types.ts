@@ -91,7 +91,7 @@ export interface IDefect {
 	task: ITask
 }
 
-export interface DefectDto {
+export interface IDefectDto {
 	title: string
 	description?: string
 	status: DefectStatus
