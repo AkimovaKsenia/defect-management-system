@@ -9,6 +9,7 @@ import Input from '@/components/ui/input/Input'
 import Button from '@/components/ui/button/Button'
 import FileUploader from '@/components/file-uploader/FileUploader'
 import { useState } from 'react'
+import { createDefect } from '@/store/defects/defects.actions'
 
 const CreateDefect = () => {
 	const dispatch = useDispatch<AppDispatch>()
@@ -29,25 +30,7 @@ const CreateDefect = () => {
 		reset
 	} = useForm<IDefectDto>({ mode: 'onChange' })
 	const onSubmit = (data: IDefectDto) => {
-		const formData = new FormData()
-
-		formData.append('title', data.title)
-		formData.append('status', data.status)
-		formData.append('priority', data.priority)
-		if (data.description) {
-			formData.append('description', data.description)
-		}
-
-		if (selectedFile) {
-			formData.append('file', selectedFile)
-		}
-
-		console.log('Отправляемые данные:')
-		for (let [key, value] of formData.entries()) {
-			console.log(key, value)
-		}
-
-		// await dispatch(createDefect(formData)).unwrap()
+		dispatch(createDefect({ defectData: data, selectedFile })).unwrap()
 
 		reset()
 		setSelectedFile(null)

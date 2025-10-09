@@ -41,14 +41,30 @@ const Home = () => {
 								mt="45px"
 								tasks={tasks || []}
 								title="Выполненные задачи за месяц"
+								report={true}
 							/>
 							<div className={cn(styles.buttons, 'flex flex-col gap-10')}>
-								<MainButton className="mt-15">Импорт отчета</MainButton>
-								<MainButton>Статистика</MainButton>
-								<MainButton>Пользователи</MainButton>
+								<MainButton
+									className="mt-15"
+									onClick={() => {
+										if (typeof window !== 'undefined') {
+											window.location.href = '/statistics'
+										}
+									}}
+								>
+									Статистика
+								</MainButton>
+								<MainButton
+									onClick={() => {
+										if (typeof window !== 'undefined') {
+											window.location.href = '/users'
+										}
+									}}
+								>
+									Пользователи
+								</MainButton>
 							</div>
 						</div>
-						<MainBaner mt="20px" tasks={tasks || []} title="Отчеты" />
 					</>
 				)}
 			</main>

@@ -30,6 +30,7 @@ const Tasks = () => {
 								tasks={tasks || []}
 								title="Задачи"
 								path="/task/update"
+								defect={false}
 							/>
 							<div className={cn(styles.buttons, 'flex flex-col gap-10')}>
 								<MainButton

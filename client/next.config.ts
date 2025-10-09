@@ -8,6 +8,19 @@ const nextConfig: NextConfig = {
 		APP_URL: process.env.REACT_APP_URL,
 		APP_ENV: process.env.REACT_APP_ENV,
 		APP_SERVER_URL: process.env.REACT_APP_SERVER_URL
+	},
+	images: {
+		domains: ['localhost'],
+		// или если у вас разные порты:
+		remotePatterns: [
+			{
+				protocol: 'http',
+				hostname: 'localhost',
+				port: '5000',
+				pathname: '/uploads/**'
+			}
+		],
+		unoptimized: false
 	}
 
 	// Проксирование URL

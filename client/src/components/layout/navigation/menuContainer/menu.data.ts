@@ -21,6 +21,32 @@ export const mainMenu: IMenu = {
 	]
 }
 
+export const managerMenu: IMenu = {
+	title: 'Меню',
+	items: [
+		{
+			title: 'Главная',
+			link: '/',
+			icon: 'MdBarChart'
+		},
+		{
+			title: 'Дефекты',
+			link: '/defect',
+			icon: 'MdBuild'
+		},
+		{
+			title: 'Задачи',
+			link: '/task',
+			icon: 'MdOutlineTask'
+		},
+		{
+			title: 'Отчеты',
+			link: '/report',
+			icon: 'MdReport'
+		}
+	]
+}
+
 export const profileMenu: IMenu = {
 	title: 'Данные',
 	items: [

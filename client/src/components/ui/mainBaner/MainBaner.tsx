@@ -1,65 +1,30 @@
-// 'use client'
-// import { useDispatch, useSelector } from 'react-redux'
-// import styles from './MainBaner.module.scss'
-// import { AppDispatch, RootState } from '@/store/store'
-// import { getByMonth } from '@/store/tasks/tasks.actions'
-// import { useEffect } from 'react'
-// import cn from 'classnames'
-// import { IDefect, ITask } from '@/shared/type/types'
-
-// interface MainBanerProps {
-// 	mt?: string
-// 	tasks: ITask[] | IDefect[]
-// 	title: string
-// }
-
-// const MainBaner = ({ mt, tasks, title }: MainBanerProps) => {
-// 	return (
-// 		<div className={cn(styles.banner, `mt-[${mt}]`)} style={{ marginTop: mt }}>
-// 			<div>{title}</div>
-// 			<div>
-// 				<ul className="mt-12">
-// 					{tasks?.map(task => {
-// 						const isDefect = (task: ITask | IDefect): task is IDefect => {
-// 							return 'endAt' in task
-// 						}
-// 						return (
-// 							<li key={task.id} className="flex gap-10 text-md mt-5">
-// 								<div>{task.title} </div>
-// 								<div>
-// 									{!isDefect(task) && task.endAt
-// 										? new Date(task.endAt).toLocaleString()
-// 										: '—'}
-// 								</div>
-// 								<div>{task.status}</div>
-// 							</li>
-// 						)
-// 					})}
-// 				</ul>
-// 			</div>
-// 		</div>
-// 	)
-// }
-
-// export default MainBaner
-
 'use client'
-import { useDispatch, useSelector } from 'react-redux'
 import styles from './MainBaner.module.scss'
-import { AppDispatch, RootState } from '@/store/store'
-import { getByMonth } from '@/store/tasks/tasks.actions'
-import { useEffect } from 'react'
 import cn from 'classnames'
 import { IDefect, ITask } from '@/shared/type/types'
+import Image from 'next/image'
+import { useState } from 'react'
+import { useDownloadReport } from '@/hooks/useDownloadReport'
 
 interface MainBanerProps {
 	mt?: string
 	tasks: ITask[] | IDefect[]
 	title: string
 	path?: string | null
+	defect?: boolean
+	report?: boolean
 }
 
-const MainBaner = ({ mt, tasks, title, path }: MainBanerProps) => {
+const MainBaner = ({
+	mt,
+	tasks,
+	title,
+	path,
+	defect,
+	report
+}: MainBanerProps) => {
+	const { downloadReport, downloadLoading } = useDownloadReport()
+
 	return (
 		<div className={cn(styles.banner, `mt-[${mt}]`)} style={{ marginTop: mt }}>
 			<div className={styles.title}>{title}</div>
@@ -67,34 +32,84 @@ const MainBaner = ({ mt, tasks, title, path }: MainBanerProps) => {
 				<ul className={styles.list}>
 					{tasks?.map(task => {
 						const isDefect = (task: ITask | IDefect): task is IDefect => {
-							return 'endAt' in task
+							return 'endAt' in task || task.filePath !== undefined
 						}
+						if (defect) {
+							console.log(task.createdAt)
+						}
+
 						return (
 							<li key={task.id} className={styles.item}>
 								<div className={styles.taskTitle}>{task.title}</div>
+
 								<div className={styles.date}>
-									{!isDefect(task) && task.createdAt
+									{task.createdAt
 										? new Date(task.createdAt).toLocaleString()
 										: '—'}
 								</div>
-								<div className={styles.date}>
-									{!isDefect(task) && task.endAt
-										? new Date(task.endAt).toLocaleString()
-										: '—'}
+
+								<div className="">
+									{isDefect(task) && defect ? (
+										<div className="relative">
+											{task.filePath && (
+												<div className="relative w-[100px] h-[100px] relative mx-8">
+													<Image
+														src={`http://localhost:5000${task.filePath}`}
+														alt={task.title}
+														fill
+														objectFit="cover"
+														className="brightness-75 absolute rounded-lg object-cover"
+													/>
+												</div>
+											)}
+											{isDefect(task) && !task.filePath && (
+												<div className="w-[100px] h-[100px] bg-gray-200 rounded-lg flex items-center justify-center mx-8">
+													<span className="text-gray-500 text-xs">
+														Нет фото
+													</span>
+												</div>
+											)}
+										</div>
+									) : (
+										<div className="w-[50px] h-[80px]"></div>
+									)}
 								</div>
+								{!isDefect(task) ? (
+									<div className={styles.date}>
+										{task.endAt ? new Date(task.endAt).toLocaleString() : '—'}
+									</div>
+								) : (
+									''
+								)}
 
 								<div className={styles.status}>{task.status}</div>
-								{path && (
-									<button
-										onClick={() => {
-											if (typeof window !== 'undefined') {
-												window.location.href = `${path}/${task.id}`
-											}
-										}}
-									>
-										редактировать
-									</button>
-								)}
+								<div>
+									{path && (
+										<button
+											className="px-3 py-1.5 rounded-md bg-gradient-to-br to-blue-700/30 from-gray-900/50 text-white hover:to-blue-700 hover:from-gray-900 transition-all duration-300 cursor-pointer"
+											onClick={() => {
+												if (typeof window !== 'undefined') {
+													window.location.href = `${path}/${task.id}`
+												}
+											}}
+										>
+											редактировать
+										</button>
+									)}
+								</div>
+								<div>
+									{report && (
+										<button
+											className="px-3 py-1.5 rounded-md bg-gradient-to-br to-blue-700/30 from-gray-900/50 text-white hover:to-blue-700 hover:from-gray-900 transition-all duration-300 cursor-pointer"
+											onClick={() => downloadReport(task.id)}
+											disabled={downloadLoading === task.id}
+										>
+											{downloadLoading === task.id
+												? 'Скачивание...'
+												: 'Посмотреть отчет'}
+										</button>
+									)}
+								</div>
 							</li>
 						)
 					})}

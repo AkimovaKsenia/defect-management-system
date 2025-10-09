@@ -63,4 +63,11 @@ export class ReportController {
   async delete(@Param('id') id: number) {
     return this.reportService.delete(id)
   }
+
+  @UsePipes(new ValidationPipe())
+  @Get('task/:taskId')
+  @HttpCode(200)
+  async getByTaskId(@Param('taskId') taskId: number) {
+    return this.reportService.getReportByTaskId(taskId)
+  }
 }

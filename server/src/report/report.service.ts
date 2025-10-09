@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common'
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { ILike, Repository } from 'typeorm'
 import { Report } from 'src/report/report.model'
@@ -171,5 +175,19 @@ export class ReportService {
     await this.ReportRepo.delete(reportId)
 
     return { message: 'Отчет удален' }
+  }
+  async getReportByTaskId(taskId: number) {
+    const report = await this.ReportRepo.findOne({
+      where: {
+        task: { id: taskId },
+      },
+      relations: ['task', 'user'],
+    })
+
+    if (!report) {
+      throw new NotFoundException('Отчет для этой задачи не найден')
+    }
+
+    return report
   }
 }

@@ -1,26 +1,14 @@
-// .banner {
-// 	margin-bottom: 45px;
-// 	margin-right: 25px;
-// 	width: 950px;
-// 	height: 500px;
-// 	background-image: linear-gradient(-180deg, #5561a1, #0a0e23);
-// 	padding: 20px;
-// 	border-radius: 20px;
-// 	display: flex;
-// 	flex-direction: column;
-// }
-
 .banner {
 	margin-bottom: 45px;
 	margin-right: 25px;
 	width: 950px;
 	height: 600px;
 	background-image: linear-gradient(-180deg, #5561a1, #0a0e23);
-	padding: 20px;
+	padding: 30px;
 	border-radius: 20px;
 	display: flex;
 	flex-direction: column;
-	overflow: hidden; /* важно */
+	overflow: hidden;
 }
 
 .title {
@@ -46,13 +34,15 @@
 }
 
 .taskTitle {
-	flex: 1;
-	min-width: 200px;
+	// flex: 1;
+	min-width: 100px;
 }
 
 .date {
-	width: 200px;
-	min-width: 200px;
+	display: flex;
+	justify-content: center;
+	width: 170px;
+	min-width: 170px;
 }
 
 .status {

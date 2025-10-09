@@ -1,3 +1,4 @@
+'use client'
 import { IMenu } from './menu.interface'
 import MenuItem from './MenuItem'
 import styles from './Menu.module.scss'

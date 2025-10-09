@@ -25,7 +25,13 @@ const Defects = () => {
 				) : (
 					<>
 						<div className="flex items-start">
-							<MainBaner mt="45px" tasks={defects || []} title="Дефекты" />
+							<MainBaner
+								mt="45px"
+								tasks={defects || []}
+								title="Дефекты"
+								path="/defect/update"
+								defect={true}
+							/>
 							<div className={cn(styles.buttons, 'flex flex-col gap-10')}>
 								<MainButton
 									className="mt-15"
