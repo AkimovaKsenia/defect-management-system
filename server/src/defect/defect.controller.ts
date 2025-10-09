@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
@@ -76,5 +77,12 @@ export class DefectController {
   @HttpCode(200)
   async getNotTask() {
     return this.defectService.getNotTask()
+  }
+
+  @UsePipes(new ValidationPipe())
+  @Delete('delete/:id')
+  @HttpCode(200)
+  async deleteDefect(@Param('id') id: number) {
+    return this.defectService.delete(id)
   }
 }

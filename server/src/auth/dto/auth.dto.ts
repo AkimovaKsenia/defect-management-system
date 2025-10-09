@@ -1,11 +1,11 @@
 import { IsEmail, IsString, MinLength } from 'class-validator'
 
 export class AuthDto {
-  @IsEmail()
+  @IsEmail({}, { message: 'Неверный формат email' })
   email: string
   @IsString()
   @MinLength(5, {
-    message: 'password cannot be less 5 characters',
+    message: 'Пароль должен содержать минимум 5 символов',
   })
   password: string
 }

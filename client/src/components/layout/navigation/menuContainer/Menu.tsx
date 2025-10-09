@@ -10,7 +10,6 @@ interface MenuProps {
 }
 
 const Menu = ({ menu }: MenuProps) => {
-	console.log(menu.title)
 	if (menu.title === 'Данные') {
 		return (
 			<div className={styles.main}>
@@ -22,7 +21,7 @@ const Menu = ({ menu }: MenuProps) => {
 	return (
 		<div className={styles.main}>
 			<div>{menu.title}</div>
-			<ul className={styles.ul}>
+			<ul>
 				{menu.items.map(item => {
 					return <MenuItem item={item} key={item.link} />
 				})}

@@ -57,6 +57,7 @@ export const updateTask = createAsyncThunk<ITask, ISubmitType>(
 			if (typeof window !== 'undefined') {
 				window.location.href = '/task'
 			}
+
 			return data
 		} catch (e: any) {
 			const errorMessage = e.message || 'Something went wrong'
@@ -74,6 +75,21 @@ export const getById = createAsyncThunk<ITask, number>(
 		} catch (e: any) {
 			const errorMessage = e.message || 'Something went wrong'
 			return thunkApi.rejectWithValue(errorMessage)
+		}
+	}
+)
+
+export const getNotReportTasks = createAsyncThunk(
+	'getNotReportTasks',
+	async (_, thunkApi) => {
+		try {
+			const data = await TaskService.getNotReportTasks()
+			console.log('Задачи:', data)
+			return data
+		} catch (e: any) {
+			return thunkApi.rejectWithValue(
+				e.response?.data || 'Something went wrong'
+			)
 		}
 	}
 )

@@ -63,4 +63,17 @@ export class TaskController {
   async getByLastMonth() {
     return this.taskService.getByLastMonth()
   }
+  @UsePipes(new ValidationPipe())
+  @Get('not-report')
+  @HttpCode(200)
+  async getNotReportTasks() {
+    return this.taskService.getNotReportTasks()
+  }
+
+  @UsePipes(new ValidationPipe())
+  @Delete('delete/:id')
+  @HttpCode(200)
+  async deleteTask(@Param('id') id: number) {
+    return this.taskService.delete(id)
+  }
 }

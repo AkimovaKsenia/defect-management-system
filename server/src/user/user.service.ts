@@ -4,12 +4,21 @@ import { User } from './user.model'
 import { ILike, Repository } from 'typeorm'
 import { UserDto } from './dto/user.dto'
 import { hash, genSalt, compare } from 'bcryptjs'
+import { Task } from 'src/task/task.model'
+import { Defect } from 'src/defect/defect.model'
+import { Report } from 'src/report/report.model'
 
 @Injectable()
 export class UserService {
   constructor(
     @InjectRepository(User)
     private readonly UserRepo: Repository<User>,
+    @InjectRepository(Task)
+    private readonly TaskRepo: Repository<Task>,
+    @InjectRepository(Defect)
+    private readonly DefectRepo: Repository<Defect>,
+    @InjectRepository(Report)
+    private readonly ReportRepo: Repository<Report>,
   ) {}
 
   async create(dto: UserDto) {
@@ -55,12 +64,48 @@ export class UserService {
       where: {
         id: userId,
       },
+      relations: ['assignedTasks', 'tasks', 'defects', 'reports'],
     })
     if (!user) {
       throw new BadRequestException('Пользователь не найден')
     }
-    await this.UserRepo.delete(userId)
-    return 'success delete'
+    if (user.assignedTasks && user.assignedTasks.length > 0) {
+      await Promise.all(
+        user.assignedTasks.map(async (task) => {
+          const currentTask = await this.TaskRepo.findOne({
+            where: { id: task.id },
+          })
+
+          if (currentTask) {
+            currentTask.engineer = null
+            await this.TaskRepo.save(currentTask)
+          }
+        }),
+      )
+    }
+
+    if (user.tasks?.length > 0) {
+      for (const task of user.tasks) {
+        await this.TaskRepo.update({ id: task.id }, { user: null })
+      }
+    }
+
+    if (user.defects?.length > 0) {
+      for (const defect of user.defects) {
+        await this.DefectRepo.update({ id: defect.id }, { user: null })
+      }
+    }
+
+    // 4. Обновляем отчеты где пользователь создатель
+    if (user.reports?.length > 0) {
+      for (const report of user.reports) {
+        await this.ReportRepo.update({ id: report.id }, { user: null })
+      }
+    }
+
+    const res = await this.UserRepo.delete(userId)
+
+    return res
   }
 
   async count() {
@@ -88,8 +133,9 @@ export class UserService {
       : {}
     return await this.UserRepo.find({
       where,
+      relations: ['tasks', 'assignedTasks'],
       order: {
-        role: 'ASC',
+        createdAt: 'DESC',
       },
     })
   }

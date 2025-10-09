@@ -32,10 +32,37 @@ const Auth = () => {
 				onSubmit={handleSubmit(onSubmit)}
 				className="flex flex-col w-1/3 mx-auto text-center bg-gray-700 py-10 px-10 rounded-md"
 			>
-				<Input {...register('email')} placeholder="email" />
-				{errors?.email && <p>{errors.email.message}</p>}
+				<Input
+					{...register('email', {
+						required: 'Введите email',
+						pattern: {
+							value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+							message: 'Некорректный email'
+						}
+					})}
+					placeholder="email"
+				/>
+				{errors?.email && (
+					<p className=" -mt-4 text-sm text-red-600">{errors.email.message}</p>
+				)}
 
-				<Input {...register('password')} placeholder="password" />
+				<Input
+					{...register('password', {
+						required: 'Введите пароль',
+						minLength: {
+							value: 6,
+							message: 'Минимальная длина пароля 6 символов'
+						}
+					})}
+					placeholder="password"
+					type="password"
+				/>
+				{errors?.password && (
+					<p className="-mt-4 text-sm text-red-600">
+						{errors.password.message}
+					</p>
+				)}
+
 				<div className={styles.buttons}>
 					<Button type="submit" onClick={() => setType('login')}>
 						Логин

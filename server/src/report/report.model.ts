@@ -30,10 +30,13 @@ export class Report {
   @CreateDateColumn()
   createdAt: Date
 
-  @ManyToOne(() => User, (user) => user.reports)
+  @ManyToOne(() => User, (user) => user.reports, { nullable: true })
   user: User
 
-  @OneToOne(() => Task, (task) => task.report)
+  @OneToOne(() => Task, (task) => task.report, {
+    nullable: true,
+    onDelete: 'CASCADE',
+  })
   @JoinColumn()
   task: Task
 }

@@ -7,9 +7,10 @@ import { Task } from 'src/task/task.model'
 import { Defect } from './defect.model'
 import { FileService } from 'src/file/file.service'
 import { FileModule } from 'src/file/file.module'
+import { Report } from 'src/report/report.model'
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Defect, Task]), FileModule],
+  imports: [TypeOrmModule.forFeature([User, Defect, Task, Report]), FileModule],
   controllers: [DefectController],
   providers: [DefectService],
 })

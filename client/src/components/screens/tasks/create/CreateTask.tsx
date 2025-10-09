@@ -11,6 +11,7 @@ import { createTask } from '@/store/tasks/tasks.actions'
 import { useEffect, useState } from 'react'
 import { getNotTask } from '@/store/defects/defects.actions'
 import { getEngineers } from '@/store/user/user.actions'
+import { TaskStatus } from '@/shared/enums/enums'
 
 const CreateTask = () => {
 	const [defects, setdefects] = useState<IDefect[]>()
@@ -43,11 +44,15 @@ const CreateTask = () => {
 		fetchEng()
 	}, [dispatch])
 
+	console.log(eng)
 	const {
 		register,
 		handleSubmit,
+		setValue,
 		formState: { errors }
 	} = useForm<ITaskDto>({ mode: 'onChange' })
+
+	setValue('status', TaskStatus.ACTIVE)
 	const onSubmit = (data: ITaskDto) => {
 		console.log(data)
 		data.defectId = Number(data.defectId)
@@ -63,8 +68,15 @@ const CreateTask = () => {
 					onSubmit={handleSubmit(onSubmit)}
 					className="flex flex-col w-full mx-auto text-center py-10 px-10 rounded-md"
 				>
-					<Input {...register('title')} placeholder="Название" />
-					{errors?.title && <p>{errors.title.message}</p>}
+					<Input
+						{...register('title', { required: 'Введите название' })}
+						placeholder="Название"
+					/>
+					{errors?.title && (
+						<p className="text-sm text-red-600 -mt-3 mb-1">
+							{errors.title.message}
+						</p>
+					)}
 
 					<select
 						{...register('status', { required: 'Выберите статус' })}
@@ -72,10 +84,12 @@ const CreateTask = () => {
 					>
 						<option value="">Выберите статус</option>
 						<option value="Активная">Активная</option>
-						<option value="Завершена">Завершена</option>
+						{/* <option value="Завершена">Завершена</option> */}
 					</select>
 					{errors.status && (
-						<p className="text-red-500">{errors.status.message}</p>
+						<p className="text-sm text-red-600 -mt-3 mb-1">
+							{errors.status.message}
+						</p>
 					)}
 
 					<select
@@ -91,41 +105,65 @@ const CreateTask = () => {
 						<option value="Критический">Критический</option>
 					</select>
 					{errors.priority && (
-						<p className="text-red-500">{errors.priority.message}</p>
+						<p className="text-sm text-red-600 -mt-3 mb-1">
+							{errors.priority.message}
+						</p>
 					)}
 
 					<select
 						{...register('defectId', { required: 'Выберите дефект' })}
 						className="border p-2 rounded mb-4 text-gray-200 "
 					>
-						<option value="">Выберите дефект</option>
-						{defects?.map(defect => {
-							return (
-								<option value={defect.id} key={defect.id} className="">
-									{defect.title}
-								</option>
-							)
-						})}
+						{defects && defects.length > 0 ? (
+							<>
+								<option value="">Выберите дефект</option>
+								{defects.map(defect => {
+									return (
+										<option value={defect.id} key={defect.id} className="">
+											{defect.title}
+										</option>
+									)
+								})}
+							</>
+						) : (
+							<option value="">Все дефекты распределены по задачам</option>
+						)}
 					</select>
 
-					{errors?.defectId && <p>{errors.defectId.message}</p>}
+					{errors?.defectId && (
+						<p className="text-sm text-red-600 -mt-3 mb-1">
+							{errors.defectId.message}
+						</p>
+					)}
 
 					<select
-						{...register('engineerId', { required: 'Инженер' })}
+						{...register('engineerId', { required: 'Выберите исполнителя' })}
 						className="border p-2 rounded mb-4 text-gray-200 "
 					>
 						<option value="">Выберите исполнителя</option>
 						{eng?.map(eng => {
 							return (
 								<option value={eng.id} key={eng.id} className="">
-									{eng.email}
+									{eng.firstName} {eng.lastName}
 								</option>
 							)
 						})}
 					</select>
-					{errors?.engineerId && <p>{errors.engineerId.message}</p>}
+					{errors?.engineerId && (
+						<p className="text-sm text-red-600 -mt-3 mb-1">
+							{errors.engineerId.message}
+						</p>
+					)}
 
-					<Input {...register('description')} placeholder="Описание" />
+					<Input
+						{...register('description', { required: 'Введите описание' })}
+						placeholder="Описание"
+					/>
+					{errors?.description && (
+						<p className="text-sm text-red-600 -mt-3 mb-1">
+							{errors.description.message}
+						</p>
+					)}
 					<div className={styles.buttons}>
 						<Button type="submit" onClick={() => {}}>
 							Отправить

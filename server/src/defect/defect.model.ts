@@ -40,10 +40,13 @@ export class Defect {
   @UpdateDateColumn()
   updatedAt: Date
 
-  @ManyToOne(() => User, (user) => user.defects)
+  @ManyToOne(() => User, (user) => user.defects, { nullable: true })
   user: User
 
-  @OneToOne(() => Task, (task) => task.defect, { nullable: true })
+  @OneToOne(() => Task, (task) => task.defect, {
+    nullable: true,
+    onDelete: 'CASCADE',
+  })
   @JoinColumn()
   task: Task
 }

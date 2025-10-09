@@ -34,9 +34,6 @@ const MainBaner = ({
 						const isDefect = (task: ITask | IDefect): task is IDefect => {
 							return 'endAt' in task || task.filePath !== undefined
 						}
-						if (defect) {
-							console.log(task.createdAt)
-						}
 
 						return (
 							<li key={task.id} className={styles.item}>
@@ -86,7 +83,7 @@ const MainBaner = ({
 								<div>
 									{path && (
 										<button
-											className="px-3 py-1.5 rounded-md bg-gradient-to-br to-blue-700/30 from-gray-900/50 text-white hover:to-blue-700 hover:from-gray-900 transition-all duration-300 cursor-pointer"
+											className="px-3 py-1.5 rounded-md bg-gradient-to-br to-blue-500/30 from-gray-500/10 text-white hover:to-blue-600/50 hover:from-gray-500/40 transition-all duration-300 cursor-pointer"
 											onClick={() => {
 												if (typeof window !== 'undefined') {
 													window.location.href = `${path}/${task.id}`
@@ -100,7 +97,7 @@ const MainBaner = ({
 								<div>
 									{report && (
 										<button
-											className="px-3 py-1.5 rounded-md bg-gradient-to-br to-blue-700/30 from-gray-900/50 text-white hover:to-blue-700 hover:from-gray-900 transition-all duration-300 cursor-pointer"
+											className="px-3 py-1.5 rounded-md bg-gradient-to-br to-blue-500/30 from-gray-500/10 text-white hover:to-blue-600/50 hover:from-gray-500/40 transition-all duration-300 cursor-pointer"
 											onClick={() => downloadReport(task.id)}
 											disabled={downloadLoading === task.id}
 										>

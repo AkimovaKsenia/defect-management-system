@@ -51,5 +51,14 @@ export const TaskService = {
 			toastr.error(`${e}`, `${e}`)
 			throw new Error(e.response?.data?.message || 'task by id failed')
 		}
+	},
+	async getNotReportTasks() {
+		try {
+			const response = await axiosClassic.get('/task/not-report')
+
+			return response.data
+		} catch (e: any) {
+			throw new Error(e.response?.data?.message || 'task by las month failed')
+		}
 	}
 }

@@ -29,6 +29,9 @@ export class TaskService {
     task.title = dto.title
     task.description = dto.description
     task.status = dto.status
+    if (task.status === TaskStatus.COMPLETED) {
+      task.endAt = new Date()
+    }
     task.priority = dto.priority
     const defect = await this.DefectRepo.findOne({
       where: { id: dto.defectId },
@@ -144,8 +147,9 @@ export class TaskService {
     const where = searchTerm ? [{ title: ILike(`%${searchTerm}%`) }] : {}
     return await this.TaskRepo.find({
       where,
+      relations: ['defect'],
       order: {
-        createdAt: 'ASC',
+        createdAt: 'DESC',
       },
     })
   }
@@ -165,5 +169,69 @@ export class TaskService {
       return []
     }
     return tasks
+  }
+  async getNotReportTasks() {
+    const tasks = await this.TaskRepo.find({
+      relations: ['report'],
+      where: {
+        status: TaskStatus.ACTIVE,
+      },
+      order: {
+        createdAt: 'ASC',
+      },
+    })
+    if (!tasks) {
+      return []
+    }
+    const tasksWithoutReport = tasks.filter((task) => !task.report)
+
+    return tasksWithoutReport || []
+  }
+  async delete(id: number) {
+    const task = await this.TaskRepo.findOne({
+      where: {
+        id: id,
+      },
+      relations: ['defect', 'engineer', 'report'],
+    })
+    if (!task) {
+      throw new BadRequestException('Задача не найдена')
+    }
+
+    console.log('Удаляем задачу:', task.id)
+
+    const defectId = task.defect?.id
+    const engId = task.engineer?.id
+    if (defectId) {
+      const defect = await this.DefectRepo.findOne({
+        where: {
+          id: defectId,
+        },
+        relations: ['task'],
+      })
+      if (defect) {
+        defect.status = DefectStatus.NO_TASK
+        defect.task = null
+        await this.DefectRepo.save(defect)
+      }
+    }
+
+    if (engId) {
+      const eng = await this.UserRepo.findOne({
+        where: {
+          id: engId,
+        },
+        relations: ['tasks'],
+      })
+      if (eng && eng.assignedTasks) {
+        eng.assignedTasks = eng.assignedTasks.filter(
+          (assignedTask) => assignedTask.id !== task.id,
+        )
+        await this.UserRepo.save(eng)
+      }
+    }
+    const res = await this.TaskRepo.delete(id)
+    console.log(res)
+    return res
   }
 }

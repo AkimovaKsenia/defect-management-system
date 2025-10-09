@@ -114,7 +114,7 @@ export interface IReport {
 	task: ITask
 }
 
-export interface ReportDto {
+export interface IReportDto {
 	title: string
 	description?: string
 	taskId: number

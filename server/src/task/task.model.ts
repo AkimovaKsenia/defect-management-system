@@ -41,16 +41,24 @@ export class Task {
   @Column({ nullable: true })
   endAt: Date
 
-  @ManyToOne(() => User, (user) => user.tasks, { eager: true })
+  @ManyToOne(() => User, (user) => user.tasks, { eager: true, nullable: true })
   user: User
 
-  @ManyToOne(() => User, (user) => user.assignedTasks, { eager: true })
+  @ManyToOne(() => User, (user) => user.assignedTasks, {
+    eager: true,
+    nullable: true,
+  })
   engineer: User
 
-  @OneToOne(() => Defect, (defect) => defect.task)
+  @OneToOne(() => Defect, (defect) => defect.task, {
+    onDelete: 'CASCADE',
+  })
   defect: Defect
 
-  @OneToOne(() => Report, (report) => report.task, { nullable: true })
+  @OneToOne(() => Report, (report) => report.task, {
+    nullable: true,
+    onDelete: 'CASCADE',
+  })
   @JoinColumn()
   report: Report
 }

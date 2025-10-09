@@ -13,7 +13,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
 				<input
 					ref={ref}
 					placeholder={placeholder}
-					className="border bg-transparent w-full rounded-md mb-4 text-sm py-2 px-2"
+					className=" relative border bg-transparent w-full rounded-md mb-4 text-sm py-2 px-2"
 					{...rest}
 				/>
 			</div>

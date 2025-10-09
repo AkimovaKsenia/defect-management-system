@@ -12,6 +12,7 @@ import { Task } from 'src/task/task.model'
 import * as PDFDocument from 'pdfkit'
 import { ensureDir, writeFile } from 'fs-extra'
 import { join } from 'path'
+import { TaskStatus } from 'src/enums/enums'
 
 @Injectable()
 export class ReportService {
@@ -31,7 +32,10 @@ export class ReportService {
   ): Promise<string> {
     const folderPath = join(process.cwd(), 'uploads', 'reports')
     await ensureDir(folderPath)
-    const filePath = join(folderPath, fileName)
+
+    const cleanFileName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_')
+
+    const filePath = join(folderPath, cleanFileName)
 
     const doc = new PDFDocument()
     const fontPath = join(process.cwd(), 'uploads', 'Roboto-Regular.ttf')
@@ -58,7 +62,7 @@ export class ReportService {
 
     doc.end()
 
-    return `/uploads/reports/${fileName}`
+    return `/uploads/reports/${cleanFileName}`
   }
 
   async create(user: User, dto: ReportDto) {
@@ -81,12 +85,19 @@ export class ReportService {
       where: {
         id: dto.taskId,
       },
-      relations: ['defect'],
+      relations: ['defect', 'report'],
     })
+    if (!newTask) {
+      throw new BadRequestException('Задача не найдена')
+    }
     if (newTask.report) {
       throw new BadRequestException('Отчет по этой задаче уже есть')
     }
     report.task = { id: dto.taskId } as Task
+    newTask.status = TaskStatus.COMPLETED
+    newTask.endAt = new Date()
+    await this.TaskRepo.save(newTask)
+
     report.user = { id: user.id } as User
     const savedReport = await this.ReportRepo.save(report)
 
@@ -102,13 +113,29 @@ export class ReportService {
       where: {
         id: ReportId,
       },
-      relations: ['task'],
+      relations: ['task', 'user'],
     })
     if (!report) {
       throw new BadRequestException('Отчет не найден')
     }
+
+    const fullUser = await this.UserRepo.findOne({
+      where: { id: user.id },
+    })
+    const oldFilePath = report.filePath
+    if (oldFilePath) {
+      try {
+        const fs = require('fs').promises
+        const fullOldPath = join(process.cwd(), oldFilePath)
+        await fs.unlink(fullOldPath)
+        console.log('Старый PDF удален:', oldFilePath)
+      } catch (error) {
+        console.error('Ошибка при удалении старого PDF:', error)
+        // Не прерываем выполнение если не удалось удалить старый файл
+      }
+    }
     const fileName = `${Date.now()}-${dto.title.replace(/\s+/g, '_')}.pdf`
-    const filePath = await this.generatePdf(dto, user, fileName)
+    const filePath = await this.generatePdf(dto, fullUser, fileName)
     report.title = dto.title
     report.description = dto.description
     report.filePath = filePath
@@ -118,6 +145,9 @@ export class ReportService {
       },
       relations: ['report'],
     })
+    if (!newTask) {
+      throw new BadRequestException('Задача не найдена')
+    }
     if (newTask.report) {
       throw new BadRequestException(`Отчет по задаче ${dto.taskId} уже есть`)
     }
@@ -126,7 +156,7 @@ export class ReportService {
       await this.TaskRepo.save(report.task)
     }
     report.task = { id: dto.taskId } as Task
-    report.user = { id: user.id } as User
+    report.user = { id: fullUser.id } as User
     const savedReport = await this.ReportRepo.save(report)
 
     const reportWithUser = await this.ReportRepo.findOne({
@@ -154,8 +184,9 @@ export class ReportService {
     const where = searchTerm ? [{ title: ILike(`%${searchTerm}%`) }] : {}
     return await this.ReportRepo.find({
       where,
+      relations: ['task'],
       order: {
-        createdAt: 'ASC',
+        createdAt: 'DESC',
       },
     })
   }

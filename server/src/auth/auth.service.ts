@@ -24,7 +24,7 @@ export class AuthService {
       where: { email: dto.email },
     })
     if (oldUser) {
-      throw new BadRequestException('user already exist')
+      throw new BadRequestException('Пользователь уже существует')
     }
     const salt = await genSalt(10)
     const newPassword = await hash(dto.password, salt)
@@ -40,11 +40,11 @@ export class AuthService {
       where: { email: dto.email },
     })
     if (!oldUser) {
-      throw new UnauthorizedException('user not found')
+      throw new BadRequestException('Пользователь не найден')
     }
     const validPas = await compare(dto.password, oldUser.password)
     if (!validPas) {
-      throw new UnauthorizedException('Invalid password')
+      throw new UnauthorizedException('Пароль неверный')
     }
     const tokens = await this.createTokens(String(oldUser.id))
     return { user: oldUser, ...tokens }

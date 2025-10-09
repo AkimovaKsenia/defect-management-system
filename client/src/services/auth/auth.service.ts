@@ -18,7 +18,9 @@ export const AuthService = {
 			}
 			return response
 		} catch (e: any) {
-			throw new Error(e.response?.data?.message || 'register failed')
+			const errorMessage = e.response?.data?.message || 'Ошибка регистрации'
+			toastr.error('Ошибка', errorMessage)
+			throw new Error(errorMessage)
 		}
 	},
 	async login(email: string, password: string) {
@@ -32,7 +34,9 @@ export const AuthService = {
 			}
 			return response
 		} catch (e: any) {
-			throw new Error(e.response?.data?.message || 'login failed')
+			const errorMessage = e.response?.data?.message || 'Ошибка при авторизации'
+			toastr.error('Ошибка', errorMessage)
+			throw new Error(errorMessage)
 		}
 	},
 	async logout() {

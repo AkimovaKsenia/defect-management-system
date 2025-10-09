@@ -162,7 +162,7 @@ const UpdateTask = () => {
 						{eng?.map(eng => {
 							return (
 								<option value={eng.id} key={eng.id} className="">
-									{eng.email}
+									{eng.firstName} {eng.lastName}
 								</option>
 							)
 						})}
