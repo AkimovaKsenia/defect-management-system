@@ -3,11 +3,23 @@
 	width: 750px;
 	height: 600px;
 	background-image: linear-gradient(-180deg, #5561a1, #0a0e23);
+	// background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
 	padding: 20px;
 	border-radius: 20px;
 	display: flex;
 	flex-direction: column;
+	justify-content: center;
 	overflow: hidden;
+	position: relative;
+	&::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 6px;
+		background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
+	}
 }
 
 .content {
@@ -30,4 +42,9 @@
 
 .content::-webkit-scrollbar-thumb:hover {
 	background: rgba(255, 255, 255, 0.5);
+}
+
+.title {
+	margin-top: 10px;
+	font-size: large;
 }

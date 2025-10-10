@@ -8,42 +8,59 @@ import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import styles from './Tasks.module.scss'
 import cn from 'classnames'
+import TaskBanner from '@/components/ui/taskBanner/TaskBanner'
+import { useAuth } from '@/hooks/useAuth'
+import Link from 'next/link'
 
 const Tasks = () => {
 	const dispatch = useDispatch<AppDispatch>()
 	const { tasks, isLoading } = useSelector((state: RootState) => state.task)
+	const { user } = useAuth()
 	useEffect(() => {
 		dispatch(getAllTasks())
 	}, [dispatch])
 
+	if (!user) {
+		return (
+			<div>
+				Сначала авторизуйтесь !{' '}
+				<Link className="text-red-500" href="/auth">
+					Ссылка
+				</Link>
+			</div>
+		)
+	}
+
 	return (
 		<div>
 			<main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-				<span>Main</span>
+				<span></span>
 				{isLoading ? (
 					<Sceleton count={4} className="h-6 mt-4 w-4" />
 				) : (
 					<>
 						<div className="flex items-start">
-							<MainBaner
+							<TaskBanner
 								mt="45px"
 								tasks={tasks || []}
 								title="Задачи"
 								path="/task/update"
-								defect={false}
+								// defect={false}
 							/>
-							<div className={cn(styles.buttons, 'flex flex-col gap-10')}>
-								<MainButton
-									className="mt-15"
-									onClick={() => {
-										if (typeof window !== 'undefined') {
-											window.location.href = '/task/create'
-										}
-									}}
-								>
-									Создать задачу
-								</MainButton>
-							</div>
+							{user?.role != 'engineer' && (
+								<div className={cn(styles.buttons, 'flex flex-col gap-10')}>
+									<MainButton
+										className="mt-15"
+										onClick={() => {
+											if (typeof window !== 'undefined') {
+												window.location.href = '/task/create'
+											}
+										}}
+									>
+										Создать задачу
+									</MainButton>
+								</div>
+							)}
 						</div>
 					</>
 				)}

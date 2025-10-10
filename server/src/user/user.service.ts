@@ -105,7 +105,7 @@ export class UserService {
 
     const res = await this.UserRepo.delete(userId)
 
-    return res
+    return 'success'
   }
 
   async count() {

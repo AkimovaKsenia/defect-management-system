@@ -34,3 +34,11 @@ body {
 	overflow-x: hidden;
 	overflow-y: auto;
 }
+
+select:not(:invalid) {
+	color: white;
+}
+
+select:invalid {
+	color: #b8b8b8;
+}

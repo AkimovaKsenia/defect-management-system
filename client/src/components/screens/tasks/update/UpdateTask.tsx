@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react'
 import { getNotTask } from '@/store/defects/defects.actions'
 import { getEngineers } from '@/store/user/user.actions'
 import { useParams } from 'next/navigation'
+import Select from '@/components/ui/select/Select'
 
 const UpdateTask = () => {
 	const params = useParams()
@@ -103,73 +104,67 @@ const UpdateTask = () => {
 	return (
 		<div className={styles.wrapper}>
 			<FormBanner title="Редактирование задачи">
-				<form
-					onSubmit={handleSubmit(onSubmit)}
-					className="flex flex-col w-full mx-auto text-center py-10 px-10 rounded-md"
-				>
+				<form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
+					<div className={styles.formGroup}></div>
 					<Input {...register('title')} placeholder="Название" />
 					{errors?.title && <p>{errors.title.message}</p>}
 
-					<select
-						{...register('status', { required: 'Выберите статус' })}
-						className="border p-2 rounded mb-4"
-					>
-						<option value="">Выберите статус</option>
-						<option value="Активная">Активная</option>
-						<option value="Завершена">Завершена</option>
-					</select>
-					{errors.status && (
-						<p className="text-red-500">{errors.status.message}</p>
-					)}
+					<div className={styles.formGroup}>
+						<Select {...register('status')}>
+							<option value="">Выберите статус</option>
+							<option value="Активная">Активная</option>
+							<option value="Завершена">Завершена</option>
+						</Select>
+						{errors.status && (
+							<p className="text-red-500">{errors.status.message}</p>
+						)}
+					</div>
+					<div className={styles.formGroup}>
+						<Select {...register('priority')}>
+							<option value="">Выберите приоритет</option>
+							<option value="Низкий" className="">
+								Низкий
+							</option>
+							<option value="Средний">Средний</option>
+							<option value="Высокий">Высокий</option>
+							<option value="Критический">Критический</option>
+						</Select>
+						{errors.priority && (
+							<p className="text-red-500">{errors.priority.message}</p>
+						)}
+					</div>
 
-					<select
-						{...register('priority', { required: 'Выберите приоритет' })}
-						className="border p-2 rounded mb-4 text-gray-200 "
-					>
-						<option value="">Выберите приоритет</option>
-						<option value="Низкий" className="">
-							Низкий
-						</option>
-						<option value="Средний">Средний</option>
-						<option value="Высокий">Высокий</option>
-						<option value="Критический">Критический</option>
-					</select>
-					{errors.priority && (
-						<p className="text-red-500">{errors.priority.message}</p>
-					)}
-
-					<select
-						{...register('defectId', { required: 'Выберите дефект' })}
-						className="border p-2 rounded mb-4 text-gray-200 "
-					>
-						<option value="">Выберите дефект</option>
-						{defects?.map(defect => {
-							return (
-								<option value={defect.id} key={defect.id} className="">
-									{defect.title}
-								</option>
-							)
-						})}
-					</select>
-
+					<div className={styles.formGroup}>
+						<Select {...register('defectId')}>
+							<option value="">Выберите дефект</option>
+							{defects?.map(defect => {
+								return (
+									<option value={defect.id} key={defect.id} className="">
+										{defect.title}
+									</option>
+								)
+							})}
+						</Select>
+					</div>
 					{errors?.defectId && <p>{errors.defectId.message}</p>}
 
-					<select
-						{...register('engineerId', { required: 'Инженер' })}
-						className="border p-2 rounded mb-4 text-gray-200 "
-					>
-						<option value="">Выберите исполнителя</option>
-						{eng?.map(eng => {
-							return (
-								<option value={eng.id} key={eng.id} className="">
-									{eng.firstName} {eng.lastName}
-								</option>
-							)
-						})}
-					</select>
-					{errors?.engineerId && <p>{errors.engineerId.message}</p>}
+					<div className={styles.formGroup}>
+						<Select {...register('engineerId')}>
+							<option value="">Выберите исполнителя</option>
+							{eng?.map(eng => {
+								return (
+									<option value={eng.id} key={eng.id} className="">
+										{eng.firstName} {eng.lastName}
+									</option>
+								)
+							})}
+						</Select>
+						{errors?.engineerId && <p>{errors.engineerId.message}</p>}
+					</div>
 
-					<Input {...register('description')} placeholder="Описание" />
+					<div className={styles.formGroup}>
+						<Input {...register('description')} placeholder="Описание" />
+					</div>
 					<div className={styles.buttons}>
 						<Button type="submit" onClick={() => {}}>
 							Отправить

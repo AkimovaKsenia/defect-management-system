@@ -1,0 +1,74 @@
+.banner {
+	margin-bottom: 45px;
+	margin-right: 25px;
+	width: 950px;
+	height: 600px;
+	background-image: linear-gradient(-180deg, #5561a1, #0a0e23);
+	padding: 30px;
+	border-radius: 20px;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.title {
+	font-size: 1.5rem;
+	font-weight: 600;
+	margin-bottom: 3rem;
+}
+
+.content {
+	flex: 1;
+	overflow-y: auto;
+}
+
+.list {
+	padding-right: 10px;
+}
+
+.item {
+	display: flex;
+	align-items: center;
+	gap: 40px;
+	padding: 10px 0;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.taskTitle {
+	// flex: 1;
+	min-width: 100px;
+}
+
+.date {
+	display: flex;
+	justify-content: center;
+	width: 170px;
+	min-width: 170px;
+}
+
+.status {
+	width: 170px;
+	min-width: 120px;
+}
+
+.content::-webkit-scrollbar {
+	width: 6px;
+}
+
+.content::-webkit-scrollbar-track {
+	background: rgba(255, 255, 255, 0.1);
+	border-radius: 3px;
+}
+
+.content::-webkit-scrollbar-thumb {
+	background: rgba(255, 255, 255, 0.3);
+	border-radius: 3px;
+}
+
+.content::-webkit-scrollbar-thumb:hover {
+	background: rgba(255, 255, 255, 0.5);
+}
+
+.email {
+	min-width: 200px;
+}

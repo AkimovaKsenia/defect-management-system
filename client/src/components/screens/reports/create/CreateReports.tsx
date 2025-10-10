@@ -17,6 +17,7 @@ import Button from '@/components/ui/button/Button'
 import { useEffect, useState } from 'react'
 import { CreateReport } from '@/store/reports/reports.actions'
 import { getNotReportTasks } from '@/store/tasks/tasks.actions'
+import Select from '@/components/ui/select/Select'
 
 const CreateReports = () => {
 	const [tasks, setTasks] = useState<ITask[]>()
@@ -47,30 +48,49 @@ const CreateReports = () => {
 	return (
 		<div className={styles.wrapper}>
 			<FormBanner title="Создание отчета">
-				<form
-					onSubmit={handleSubmit(onSubmit)}
-					className="flex flex-col w-full mx-auto text-center py-10 px-10 rounded-md"
-				>
-					<Input {...register('title')} placeholder="Название" />
-					{errors?.title && <p>{errors.title.message}</p>}
+				<form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
+					<div className={styles.formGroup}>
+						<Input
+							{...register('title', { required: 'Введите название' })}
+							placeholder="Название"
+						/>
+						{errors?.title && (
+							<p className="text-sm text-red-600 -mt-3 mb-1">
+								{errors.title.message}
+							</p>
+						)}
+					</div>
 
-					<select
-						{...register('taskId', { required: 'Выберите задачу' })}
-						className="border p-2 rounded mb-4 text-gray-200 "
-					>
-						<option value="">Выберите задачу</option>
-						{tasks?.map(task => {
-							return (
-								<option value={task.id} key={task.id} className="">
-									{task.title}
-								</option>
-							)
-						})}
-					</select>
+					<div className={styles.formGroup}>
+						<Select {...register('taskId', { required: 'Выберите задачу' })}>
+							<option value="">Выберите задачу</option>
+							{tasks?.map(task => {
+								return (
+									<option value={task.id} key={task.id} className="">
+										{task.title}
+									</option>
+								)
+							})}
+						</Select>
 
-					{errors?.taskId && <p>{errors.taskId.message}</p>}
+						{errors?.taskId && (
+							<p className="text-sm text-red-600 -mt-3 mb-1">
+								{errors.taskId.message}
+							</p>
+						)}
+					</div>
 
-					<Input {...register('description')} placeholder="Описание" />
+					<div className={styles.formGroup}>
+						<Input
+							{...register('description', { required: 'Заполните описание' })}
+							placeholder="Описание"
+						/>
+						{errors?.description && (
+							<p className="text-sm text-red-600 -mt-3 mb-1">
+								{errors.description.message}
+							</p>
+						)}
+					</div>
 					<div className={styles.buttons}>
 						<Button type="submit" onClick={() => {}}>
 							Отправить

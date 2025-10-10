@@ -1,14 +1,18 @@
-import { IUser } from '@/shared/type/types'
+import { ITask, IUser } from '@/shared/type/types'
 
 export interface IUserState {
 	id: number
-	email: string
+	email?: string
+	firstName?: string
+	lastName?: string
 	role: 'engineer' | 'manager' | 'admin'
+	assignedTasks?: ITask[]
 }
 
 export interface IInitialstate {
 	isLoading: boolean
 	user: IUserState | null
+	users?: IUser[] | null
 }
 
 export interface ITokens {

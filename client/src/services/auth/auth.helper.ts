@@ -26,3 +26,9 @@ export const removeUser = () => {
 		Cookies.remove('refreshToken')
 	}
 }
+
+export const getRefreshToken = () => {
+	if (typeof window === 'undefined') return null
+
+	Cookies.get('refreshToken')
+}

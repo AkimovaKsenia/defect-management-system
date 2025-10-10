@@ -41,6 +41,7 @@ const Auth = () => {
 						}
 					})}
 					placeholder="email"
+					fullWidth={true}
 				/>
 				{errors?.email && (
 					<p className=" -mt-4 text-sm text-red-600">{errors.email.message}</p>
@@ -56,6 +57,7 @@ const Auth = () => {
 					})}
 					placeholder="password"
 					type="password"
+					fullWidth={true}
 				/>
 				{errors?.password && (
 					<p className="-mt-4 text-sm text-red-600">

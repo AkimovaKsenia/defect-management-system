@@ -1,6 +1,6 @@
 'use client'
 import FormBanner from '@/components/ui/formBanner/FormBanner'
-import styles from '../../tasks/create/CreateTask.module.scss'
+import styles from './UpdateDefect.module.scss'
 import { useForm } from 'react-hook-form'
 import { IDefect, IDefectDto } from '@/shared/type/types'
 import { useDispatch, useSelector } from 'react-redux'
@@ -11,6 +11,7 @@ import FileUploader from '@/components/file-uploader/FileUploader'
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { getById, updateDefect } from '@/store/defects/defects.actions'
+import Select from '@/components/ui/select/Select'
 
 const UpdateDefect = () => {
 	const params = useParams()
@@ -60,45 +61,46 @@ const UpdateDefect = () => {
 
 	return (
 		<div className={styles.wrapper}>
-			<FormBanner title="Создание дефекта">
-				<form
-					onSubmit={handleSubmit(onSubmit)}
-					className="flex flex-col w-full mx-auto text-center py-10 px-10 rounded-md"
-				>
-					<Input {...register('title')} placeholder="Название" />
-					{errors?.title && <p>{errors.title.message}</p>}
+			<FormBanner title="Редактирование дефекта">
+				<form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
+					<div className={styles.formGroup}>
+						<Input {...register('title')} placeholder="Название" />
+						{errors?.title && <p>{errors.title.message}</p>}
+					</div>
 
-					<select
-						{...register('status', { required: 'Выберите статус' })}
-						className="border p-2 rounded mb-4"
-					>
-						<option value="">Выберите статус</option>
-						<option value="Без задачи">Без задачи</option>
-						<option value="Взят в работу">Взят в работу</option>
-						<option value="Определен в задачу">Определен в задачу</option>
-					</select>
-					{errors.status && (
-						<p className="text-red-500">{errors.status.message}</p>
-					)}
-
-					<select
-						{...register('priority', { required: 'Выберите приоритет' })}
-						className="border p-2 rounded mb-4 text-gray-200 "
-					>
-						<option value="">Выберите приоритет</option>
-						<option value="Низкий" className="">
-							Низкий
-						</option>
-						<option value="Средний">Средний</option>
-						<option value="Высокий">Высокий</option>
-						<option value="Критический">Критический</option>
-					</select>
-					{errors.priority && (
-						<p className="text-red-500">{errors.priority.message}</p>
-					)}
-
-					<Input {...register('description')} placeholder="Описание" />
-					<FileUploader onFilesUploaded={handleFileUpload} />
+					<div className={styles.formGroup}>
+						<Select {...register('status', { required: 'Выберите статус' })}>
+							<option value="">Выберите статус</option>
+							<option value="Без задачи">Без задачи</option>
+							<option value="Взят в работу">Взят в работу</option>
+							<option value="Определен в задачу">Определен в задачу</option>
+						</Select>
+						{errors.status && (
+							<p className="text-red-500">{errors.status.message}</p>
+						)}
+					</div>
+					<div className={styles.formGroup}>
+						<Select
+							{...register('priority', { required: 'Выберите приоритет' })}
+						>
+							<option value="">Выберите приоритет</option>
+							<option value="Низкий" className="">
+								Низкий
+							</option>
+							<option value="Средний">Средний</option>
+							<option value="Высокий">Высокий</option>
+							<option value="Критический">Критический</option>
+						</Select>
+						{errors.priority && (
+							<p className="text-red-500">{errors.priority.message}</p>
+						)}
+					</div>
+					<div className={styles.formGroup}>
+						<Input {...register('description')} placeholder="Описание" />
+					</div>
+					<div className={styles.formGroup}>
+						<FileUploader onFilesUploaded={handleFileUpload} />
+					</div>
 					<div className={styles.buttons}>
 						<Button type="submit" onClick={() => {}}>
 							Отправить

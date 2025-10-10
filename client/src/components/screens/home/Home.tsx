@@ -9,11 +9,24 @@ import { useEffect, useState } from 'react'
 import { getByMonth } from '@/store/tasks/tasks.actions'
 import Sceleton from '@/components/ui/sceleton/Sceleton'
 import { ITask } from '@/shared/type/types'
+import { useAuth } from '@/hooks/useAuth'
+import Link from 'next/link'
 
 const Home = () => {
 	const [tasks, setTasks] = useState<ITask[]>()
 	const dispatch = useDispatch<AppDispatch>()
 	const { isLoading } = useSelector((state: RootState) => state.task)
+	const { user } = useAuth()
+	if (!user) {
+		return (
+			<div>
+				Сначала авторизуйтесь !{' '}
+				<Link className="text-red-500" href="/auth">
+					Ссылка
+				</Link>
+			</div>
+		)
+	}
 
 	useEffect(() => {
 		const fetchTasks = async () => {
@@ -28,6 +41,22 @@ const Home = () => {
 	}, [dispatch])
 
 	console.log(tasks)
+
+	if (user?.role == 'engineer') {
+		return (
+			<div>
+				<div>Просмотр статистики доступен только для администраторов</div>
+				<div>
+					<span>
+						Войдите как администратор{' '}
+						<Link className="text-red-500" href="/auth">
+							Ссылка
+						</Link>
+					</span>
+				</div>
+			</div>
+		)
+	}
 	return (
 		<div>
 			<main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">

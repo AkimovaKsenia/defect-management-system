@@ -111,6 +111,7 @@ export class DefectService {
     const where = searchTerm ? [{ title: ILike(`%${searchTerm}%`) }] : {}
     return await this.DefectRepo.find({
       where,
+      relations: ['user'],
       order: {
         createdAt: 'DESC',
       },

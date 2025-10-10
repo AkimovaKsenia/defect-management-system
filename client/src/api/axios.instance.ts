@@ -1,3 +1,5 @@
+import { removeUser } from '@/services/auth/auth.helper'
+import { AuthService } from '@/services/auth/auth.service'
 import axios from 'axios'
 import Cookies from 'js-cookie'
 const APP_URL = 'http://localhost:5000'
@@ -24,6 +26,25 @@ axiosInstance.interceptors.request.use(
 		return config
 	},
 	error => {
+		return Promise.reject(error)
+	}
+)
+
+axiosInstance.interceptors.response.use(
+	response => {
+		return response
+	},
+	async error => {
+		const originalReq = error.config
+		originalReq._isRetry = true
+		if (error.config && !error.config._isRetry) {
+			try {
+				await AuthService.getNewTokens()
+				return axiosInstance.request(originalReq)
+			} catch (e) {
+				removeUser()
+			}
+		}
 		return Promise.reject(error)
 	}
 )

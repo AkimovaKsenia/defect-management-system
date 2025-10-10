@@ -16,8 +16,10 @@ interface FormBannerProps {
 const FormBanner = ({ mt, title, children }: FormBannerProps) => {
 	return (
 		<div className={cn(styles.banner)} style={{ marginTop: mt }}>
-			<div>{title}</div>
-			<div className={styles.content}>{children}</div>
+			<div className={styles.content}>
+				<div className={styles.title}>{title}</div>
+				{children}
+			</div>
 		</div>
 	)
 }

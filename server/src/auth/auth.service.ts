@@ -38,6 +38,7 @@ export class AuthService {
   async login(dto: AuthDto) {
     const oldUser = await this.UserRepo.findOne({
       where: { email: dto.email },
+      relations: ['assignedTasks'],
     })
     if (!oldUser) {
       throw new BadRequestException('Пользователь не найден')

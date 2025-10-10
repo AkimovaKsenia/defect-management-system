@@ -147,7 +147,7 @@ export class TaskService {
     const where = searchTerm ? [{ title: ILike(`%${searchTerm}%`) }] : {}
     return await this.TaskRepo.find({
       where,
-      relations: ['defect'],
+      relations: ['defect', 'user'],
       order: {
         createdAt: 'DESC',
       },

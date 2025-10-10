@@ -62,3 +62,45 @@ export const getEngineers = createAsyncThunk<IUser[]>(
 		}
 	}
 )
+
+export const getAllUsers = createAsyncThunk<IUser[], string | undefined>(
+	'getAllUsers',
+	async (searchTerm, thunkApi) => {
+		try {
+			const data = await UserService.getAllUsers(searchTerm)
+			return data
+		} catch (e: any) {
+			return thunkApi.rejectWithValue(
+				e.response?.data || 'Something went wrong'
+			)
+		}
+	}
+)
+
+export const deleteUser = createAsyncThunk<string, number>(
+	'deleteUser',
+	async (id, thunkApi) => {
+		try {
+			const data = await UserService.deleteUser(id)
+			return data
+		} catch (e: any) {
+			return thunkApi.rejectWithValue(
+				e.response?.data || 'Something went wrong'
+			)
+		}
+	}
+)
+
+export const getNewTokensAction = createAsyncThunk<IAuthResponse, void>(
+	'getNewTokensAction',
+	async (_, thunkApi) => {
+		try {
+			const data = await AuthService.getNewTokens()
+			return data
+		} catch (e: any) {
+			return thunkApi.rejectWithValue(
+				e.response?.data || 'Something went wrong'
+			)
+		}
+	}
+)
